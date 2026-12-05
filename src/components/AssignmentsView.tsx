@@ -22,6 +22,7 @@ import {
 import { Language } from '../lib/translations';
 import OmrCameraModal from './OmrCameraModal';
 import { isSafeHttpUrl } from '../lib/appSettings';
+import { getSchoolDateString } from '../lib/dateUtils';
 
 interface AssignmentsViewProps {
   students: Student[];
@@ -402,7 +403,7 @@ export default function AssignmentsView({
                       onChange={(e) => {
                         const enabled = e.target.checked;
                         const defaultD =
-                          activeAssignment.dueDate || new Date().toISOString().split('T')[0];
+                          activeAssignment.dueDate || getSchoolDateString();
                         updateAssignmentDueDate(activeAssignment.id, defaultD, enabled);
                       }}
                       className="accent-[#A793F5]"

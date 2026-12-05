@@ -1,3 +1,4 @@
+import { getSchoolDateString } from './dateUtils';
 export interface GradeThresholds {
   grade4: number;   // A
   grade35: number;  // B+
@@ -139,7 +140,7 @@ export function computeGradeWithSettings(pct: number, thresholds: GradeThreshold
  * Generates a daily-changing check-in code in the browser (zero external network calls).
  */
 export function generateDailyQrCode(dateStr: string, salt = 0): string {
-  const cleanDate = (dateStr || new Date().toISOString().split('T')[0]).replace(/[^0-9]/g, '');
+  const cleanDate = (dateStr || getSchoolDateString()).replace(/[^0-9]/g, '');
   const seedStr = `${cleanDate}-SCOREUP-${salt}`;
   let hash = 2166136261;
   for (let i = 0; i < seedStr.length; i++) {
@@ -151,7 +152,7 @@ export function generateDailyQrCode(dateStr: string, salt = 0): string {
 }
 
 export function loadDailyQrRound(dateStr: string): DailyQrRound {
-  const targetDate = dateStr || new Date().toISOString().split('T')[0];
+  const targetDate = dateStr || getSchoolDateString();
   try {
     const mapRaw = localStorage.getItem(DAILY_QR_ROUNDS_MAP_KEY);
     if (mapRaw) {
@@ -204,7 +205,7 @@ export async function saveDailyQrRound(round: DailyQrRound, syncServer = true): 
 }
 
 export async function syncTeacherQrRound(dateStr: string): Promise<DailyQrRound> {
-  const targetDate = dateStr || new Date().toISOString().split('T')[0];
+  const targetDate = dateStr || getSchoolDateString();
   let hasStoredLocal = false;
   try {
     const mapRaw = localStorage.getItem(DAILY_QR_ROUNDS_MAP_KEY);
@@ -225,7 +226,7 @@ export async function syncTeacherQrRound(dateStr: string): Promise<DailyQrRound>
 }
 
 export async function fetchDailyQrRound(dateStr: string): Promise<DailyQrRound> {
-  const targetDate = dateStr || new Date().toISOString().split('T')[0];
+  const targetDate = dateStr || getSchoolDateString();
   try {
     const res = await fetch(`/api/qr-round?date=${encodeURIComponent(targetDate)}`);
     const ct = res.headers.get('content-type') || '';

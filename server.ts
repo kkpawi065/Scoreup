@@ -4,6 +4,7 @@ import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 import dotenv from "dotenv";
 import { INITIAL_STUDENTS } from "./src/mockData";
+import { getSchoolDateString } from "./src/lib/dateUtils";
 
 dotenv.config();
 
@@ -251,7 +252,7 @@ const serverQrRounds = new Map<string, ServerDailyQrRound>();
 const serverStudentEvents: ServerStudentEvent[] = [];
 
 function generateServerDailyQrCode(dateStr: string, salt = 0): string {
-  const cleanDate = (dateStr || new Date().toISOString().split("T")[0]).replace(/[^0-9]/g, "");
+  const cleanDate = (dateStr || getSchoolDateString()).replace(/[^0-9]/g, "");
   const seedStr = `${cleanDate}-SCOREUP-${salt}`;
   let hash = 2166136261;
   for (let i = 0; i < seedStr.length; i++) {
@@ -288,7 +289,7 @@ app.get("/api/qr-round", (req, res): any => {
   const rawDate = typeof req.query.date === "string" ? req.query.date.trim() : "";
   const dateStr = DATE_REGEX.test(rawDate)
     ? rawDate
-    : new Date().toISOString().split("T")[0];
+    : getSchoolDateString();
   const round = getOrCreateServerQrRound(dateStr);
   return res.json({ round });
 });
@@ -336,7 +337,7 @@ app.post("/api/student/qr-checkin", (req, res): any => {
 
   const cleanDate = typeof date === "string" && DATE_REGEX.test(date.trim())
     ? date.trim()
-    : new Date().toISOString().split("T")[0];
+    : getSchoolDateString();
   const round = getOrCreateServerQrRound(cleanDate);
 
   if (!round.isOpen) {

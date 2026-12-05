@@ -103,6 +103,7 @@ import {
   Home,
   Menu
 } from 'lucide-react';
+import { getSchoolDateString } from './lib/dateUtils';
 
 export function fuzzyMatchAssignment(asmTitle: string, assignmentsList: Assignment[]): Assignment | null {
   if (!asmTitle) return null;
@@ -325,7 +326,7 @@ export default function App() {
       const saved = localStorage.getItem('scoreup_leave_requests_v1');
       if (saved) return JSON.parse(saved);
     } catch {}
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getSchoolDateString();
     const sampleStudent = INITIAL_STUDENTS[0];
     if (!sampleStudent) return [];
     return [
@@ -668,7 +669,7 @@ export default function App() {
         id: `att-init-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
         studentId: 'all',
         studentName: language === 'th' ? 'นักเรียนทุกคน' : 'All Students',
-        date: new Date().toISOString().split('T')[0],
+        date: getSchoolDateString(),
         type: 'Email',
         reason: language === 'th' ? `เช็คชื่อเริ่มต้นอัตโนมัติ (${selectedDate})` : `Initial Attendance Auto-Mark (${selectedDate})`,
         summary: language === 'th'
@@ -1312,7 +1313,7 @@ export default function App() {
       id: `att-change-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       studentId,
       studentName: targetName,
-      date: new Date().toISOString().split('T')[0],
+      date: getSchoolDateString(),
       type: 'Email',
       reason: language === 'th' ? `อัปเดตสถานะเช็คชื่อ (${date})` : `Attendance Update (${date})`,
       summary: language === 'th'
@@ -1552,7 +1553,7 @@ export default function App() {
     enteredStudentName: string,
     enteredAssignmentTitle: string
   ): { autoMatched: boolean } => {
-    const todayStr = new Date().toISOString().split('T')[0];
+    const todayStr = getSchoolDateString();
     const targetAsm = assignments.find(a => a.id === assignmentId);
     const targetStudent = students.find(s => s.id === studentId);
     const cleanStr = (v: string) =>
@@ -2122,7 +2123,7 @@ export default function App() {
       id: `log-${Date.now()}`,
       studentId,
       studentName: studentObj.name,
-      date: new Date().toISOString().split('T')[0],
+      date: getSchoolDateString(),
       type,
       reason,
       summary,

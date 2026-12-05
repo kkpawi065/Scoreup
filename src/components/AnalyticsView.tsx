@@ -24,6 +24,7 @@ import {
   ChevronUp
 } from 'lucide-react';
 import { Language, translations } from '../lib/translations';
+import { getSchoolDateString } from '../lib/dateUtils';
 
 interface AnalyticsViewProps {
   students: Student[];
@@ -352,7 +353,7 @@ export default function AnalyticsView({
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Classroom_Roster_Analytics_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute("download", `Classroom_Roster_Analytics_${getSchoolDateString()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -372,7 +373,7 @@ export default function AnalyticsView({
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Assignment_Cohort_Analysis_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute("download", `Assignment_Cohort_Analysis_${getSchoolDateString()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

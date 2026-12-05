@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 
 import { Language, translations } from '../lib/translations';
+import { getSchoolDateString } from '../lib/dateUtils';
 
 interface AlertsManagerProps {
   students: Student[];
@@ -161,7 +162,7 @@ export default function AlertsManager({
     const today = new Date();
     const weekAgo = new Date(today);
     weekAgo.setDate(today.getDate() - 7);
-    const fmt = (d: Date) => d.toISOString().split('T')[0];
+    const fmt = (d: Date) => getSchoolDateString(d);
 
     const recentLogs = contactLogs.filter((log) => {
       if (!log.date) return false;
