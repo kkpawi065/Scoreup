@@ -1,0 +1,236 @@
+@import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Anuphan", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+:root {
+  --page-bg: #F6F3FD;
+  --card-bg: #FFFFFF;
+  --lavender-surface: #F1EDFC;
+  --primary-purple: #A793F5;
+  --ink-primary: #3B2F63;
+  --ink-secondary: #7A6FA0;
+  --border-subtle: #E6E0F8;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+body {
+  --font-sans: "Anuphan", sans-serif;
+  background-color: #F6F3FD !important;
+  color: #3B2F63;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+body, input, select, textarea, button, p, label, span, div, h1, h2, h3, h4, h5, h6, td, th {
+  font-family: var(--font-sans);
+}
+
+/* Anuphan balanced typographic weights */
+.font-black {
+  font-weight: 700 !important;
+}
+.font-extrabold {
+  font-weight: 600 !important;
+}
+.font-bold {
+  font-weight: 600 !important;
+}
+.font-semibold {
+  font-weight: 500 !important;
+}
+
+.font-mono, .font-mono *, code, pre, kbd, samp {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Uniform modern thin-stroke icon system */
+svg.lucide {
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Accessible focus ring & minimal flat button baseline */
+button,
+a,
+input,
+select,
+textarea {
+  box-shadow: none;
+}
+
+button {
+  box-shadow: none !important;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #A793F5;
+  outline-offset: 2px;
+}
+
+/* Show mobile bottom navigation strictly under 600px wide */
+@media (min-width: 600px) {
+  #mobile-bottom-nav {
+    display: none !important;
+  }
+}
+
+.btn-primary {
+  background-color: #A793F5;
+  color: #FFFFFF;
+  border-radius: 9999px;
+  min-height: 44px;
+  box-shadow: none;
+  transition: background-color 150ms ease;
+}
+.btn-primary:hover {
+  background-color: #957FEF;
+}
+
+.btn-secondary {
+  background-color: #F1EDFC;
+  color: #3B2F63;
+  border-radius: 9999px;
+  min-height: 44px;
+  box-shadow: none;
+  transition: background-color 150ms ease;
+}
+.btn-secondary:hover {
+  background-color: #E7E0FA;
+}
+
+/* Minimal flat Bento card helpers (no heavy shadows) */
+.bento-card {
+  background-color: #FFFFFF;
+  border: 1px solid #E6E0F8;
+  border-radius: 24px;
+  box-shadow: none;
+}
+.bento-card-elevated {
+  background-color: #FFFFFF;
+  border: 1px solid #E6E0F8;
+  border-radius: 24px;
+  box-shadow: none;
+}
+
+/* Flat Filter Buttons */
+button.btn-filter-all-active,
+button.btn-filter-daily-active,
+button.btn-filter-weekly-active,
+button.btn-filter-monthly-active,
+button.btn-filter-room-active,
+button.btn-filter-student-active {
+  background: #A793F5;
+  color: #FFFFFF;
+  border-radius: 9999px;
+  min-height: 44px;
+}
+button.btn-filter-all-inactive,
+button.btn-filter-daily-inactive,
+button.btn-filter-weekly-inactive,
+button.btn-filter-monthly-inactive,
+button.btn-filter-room-inactive,
+button.btn-filter-student-inactive {
+  background: #F1EDFC;
+  color: #3B2F63;
+  border-radius: 9999px;
+  min-height: 44px;
+}
+
+button.btn-scope-clear {
+  color: #3B2F63;
+  background: #F1EDFC;
+  border: 0;
+  padding: 8px 16px;
+  min-height: 44px;
+  border-radius: 9999px;
+}
+
+button.btn-vibrant-orange {
+  background: #A793F5;
+  color: #FFFFFF;
+  border-radius: 9999px;
+  min-height: 44px;
+}
+button.btn-vibrant-orange:hover {
+  background: #957FEF;
+}
+
+/* Flatten legacy gradients & heavy shadows in secondary views for unified minimal look */
+#applet-viewport-root [class*="shadow-"] {
+  box-shadow: none !important;
+}
+
+@keyframes chartWaveSlosh {
+  0%, 100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.22s ease-out;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pinterest-progress-bar {
+  stroke: url(#pinterestPurpleGradient);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.5s ease;
+}
+
+/* Clean Print Styling */
+@media print {
+  header,
+  nav,
+  footer,
+  #top-nav-tabs,
+  #category-subnav-bar,
+  #mobile-bottom-nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+  .print-ready-sheet,
+  .seating-print-page {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    break-inside: avoid;
+  }
+  .seating-print-page .overflow-x-auto {
+    overflow: visible !important;
+  }
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+}
