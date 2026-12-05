@@ -55,6 +55,7 @@ import {
   DEFAULT_APP_SETTINGS
 } from '../lib/appSettings';
 import { useResolvedQrOrigin } from '../lib/useResolvedQrOrigin';
+import { getSchoolDateString } from '../lib/dateUtils';
 
 const ASSIGNMENT_LINKS_STORAGE_KEY = 'scoreup_assignment_submit_links_v1';
 const LAST_SYNCED_STORAGE_KEY = 'scoreup_last_synced_time';
@@ -945,7 +946,7 @@ export default function SheetsSyncManager({
                   id: newId,
                   title: rowAsmTitle,
                   subject: subject,
-                  dueDate: new Date().toISOString().split('T')[0],
+                  dueDate: getSchoolDateString(),
                   maxPoints: 5
                 };
                 currentAssignmentsCopy.push(newAsm);

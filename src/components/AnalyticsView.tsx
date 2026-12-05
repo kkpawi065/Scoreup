@@ -24,6 +24,7 @@ import {
   ChevronUp
 } from 'lucide-react';
 import { Language, translations } from '../lib/translations';
+import { getSchoolDateString } from '../lib/dateUtils';
 
 interface AnalyticsViewProps {
   students: Student[];
@@ -252,7 +253,9 @@ export default function AnalyticsView({
       const processedCount = submittedCount + lateCount;
       const avgScoreRaw = processedCount > 0 ? (totalScores / processedCount) : 0;
       const averagePercentage = Math.round((avgScoreRaw / asm.maxPoints) * 100);
-      const deliveryPercentage = Math.round(((submittedCount + lateCount) / students.length) * 100);
+      const deliveryPercentage = students.length > 0
+        ? Math.round(((submittedCount + lateCount) / students.length) * 100)
+        : 0;
 
       // Map risk status
       let riskLevel: 'low' | 'medium' | 'high' = 'low';
@@ -291,7 +294,7 @@ export default function AnalyticsView({
           if (asm.subject === sub) {
             const state = getSmartAssignmentStatus(s, asm.id);
             if (state === 'submitted' || state === 'late') {
-              studentSubAvg += (s.scores[asm.id] / asm.maxPoints) * 100;
+              studentSubAvg += ((s.scores[asm.id] || 0) / asm.maxPoints) * 100;
               studentGradedCount++;
             } else if (state === 'missing') {
               studentGradedCount++;
@@ -352,7 +355,7 @@ export default function AnalyticsView({
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Classroom_Roster_Analytics_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute("download", `Classroom_Roster_Analytics_${getSchoolDateString()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -372,7 +375,7 @@ export default function AnalyticsView({
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Assignment_Cohort_Analysis_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute("download", `Assignment_Cohort_Analysis_${getSchoolDateString()}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

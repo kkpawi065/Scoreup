@@ -4,6 +4,7 @@ import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 import dotenv from "dotenv";
 import { INITIAL_STUDENTS } from "./src/mockData";
+import { getSchoolDateString } from "./src/lib/dateUtils";
 
 dotenv.config();
 
@@ -251,7 +252,7 @@ const serverQrRounds = new Map<string, ServerDailyQrRound>();
 const serverStudentEvents: ServerStudentEvent[] = [];
 
 function generateServerDailyQrCode(dateStr: string, salt = 0): string {
-  const cleanDate = (dateStr || new Date().toISOString().split("T")[0]).replace(/[^0-9]/g, "");
+  const cleanDate = (dateStr || getSchoolDateString()).replace(/[^0-9]/g, "");
   const seedStr = `${cleanDate}-SCOREUP-${salt}`;
   let hash = 2166136261;
   for (let i = 0; i < seedStr.length; i++) {
@@ -288,7 +289,7 @@ app.get("/api/qr-round", (req, res): any => {
   const rawDate = typeof req.query.date === "string" ? req.query.date.trim() : "";
   const dateStr = DATE_REGEX.test(rawDate)
     ? rawDate
-    : new Date().toISOString().split("T")[0];
+    : getSchoolDateString();
   const round = getOrCreateServerQrRound(dateStr);
   return res.json({ round });
 });
@@ -336,7 +337,7 @@ app.post("/api/student/qr-checkin", (req, res): any => {
 
   const cleanDate = typeof date === "string" && DATE_REGEX.test(date.trim())
     ? date.trim()
-    : new Date().toISOString().split("T")[0];
+    : getSchoolDateString();
   const round = getOrCreateServerQrRound(cleanDate);
 
   if (!round.isOpen) {
@@ -452,11 +453,19 @@ app.get("/api/teacher/student-events", (req, res): any => {
 
 // Real Gemini API OMR grader
 app.post("/api/grade-omr", async (req, res): Promise<any> => {
-  const { image, numQuestions = 10, answerKey } = req.body;
+  const { image, numQuestions: rawNumQuestions = 10, answerKey } = req.body || {};
 
-  if (!image) {
+  if (typeof image !== "string" || !image) {
     return res.status(400).json({ error: "Missing image data" });
   }
+
+  // Clamp to a sane whole number so a bad value cannot hang the padding loop
+  // or send an oversized prompt to Gemini.
+  const parsedNumQuestions = Math.floor(Number(rawNumQuestions));
+  if (!Number.isFinite(parsedNumQuestions) || parsedNumQuestions < 1 || parsedNumQuestions > 200) {
+    return res.status(400).json({ error: "จำนวนข้อต้องอยู่ระหว่าง 1 ถึง 200 ข้อ" });
+  }
+  const numQuestions = parsedNumQuestions;
 
   try {
     // 1. Clean the base64 string
@@ -608,6 +617,14 @@ Be very precise and accurate. If you are uncertain about a bubble, choose the mo
 
   } catch (error: any) {
     console.error("OMR Grading Error:", error);
+    const status = Number(error?.status ?? error?.code);
+    const message = String(error?.message || "");
+    if (status === 429 || /RESOURCE_EXHAUSTED|quota|rate limit/i.test(message)) {
+      return res.status(429).json({
+        error: "โควตา Gemini API เต็มชั่วคราว กรุณารอสักครู่แล้วลองตรวจใหม่",
+        code: "QUOTA_EXCEEDED",
+      });
+    }
     res.status(500).json({ 
       error: "Failed to grade OMR sheet: " + (error.message || error) 
     });
