@@ -253,7 +253,9 @@ export default function AnalyticsView({
       const processedCount = submittedCount + lateCount;
       const avgScoreRaw = processedCount > 0 ? (totalScores / processedCount) : 0;
       const averagePercentage = Math.round((avgScoreRaw / asm.maxPoints) * 100);
-      const deliveryPercentage = Math.round(((submittedCount + lateCount) / students.length) * 100);
+      const deliveryPercentage = students.length > 0
+        ? Math.round(((submittedCount + lateCount) / students.length) * 100)
+        : 0;
 
       // Map risk status
       let riskLevel: 'low' | 'medium' | 'high' = 'low';
@@ -292,7 +294,7 @@ export default function AnalyticsView({
           if (asm.subject === sub) {
             const state = getSmartAssignmentStatus(s, asm.id);
             if (state === 'submitted' || state === 'late') {
-              studentSubAvg += (s.scores[asm.id] / asm.maxPoints) * 100;
+              studentSubAvg += ((s.scores[asm.id] || 0) / asm.maxPoints) * 100;
               studentGradedCount++;
             } else if (state === 'missing') {
               studentGradedCount++;
