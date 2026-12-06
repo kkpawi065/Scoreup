@@ -43,11 +43,14 @@ export interface SyncSlice<T = any> {
   key: string;
   value: T;
   apply: (remote: T) => void;
+  /** Upload this slice automatically when the cloud has none yet. Default false, so a device that only holds
+   *  mock/default data never overwrites real data from another device. */
+  seedIfMissing?: boolean;
 }
 
 interface RemoteMeta { rev: string; n: number; }
 
-export function useCloudSync(enabled: boolean, slices: SyncSlice[]): { status: SyncStatus; error: string; user: User | null } {
+export function useCloudSync(enabled: boolean, slices: SyncSlice[]): { status: SyncStatus; error: string; user: User | null; uploadAll: () => void } {
   const [status, setStatus] = useState<SyncStatus>('off');
   const [error, setError] = useState('');
   const [user, setUser] = useState<User | null>(null);
@@ -58,6 +61,7 @@ export function useCloudSync(enabled: boolean, slices: SyncSlice[]): { status: S
   const lastSyncedRef = useRef<Record<string, string>>({});
   const remoteMetaRef = useRef<Record<string, RemoteMeta>>({});
   const readyRef = useRef(false);
+  const prevValuesRef = useRef<Record<string, any>>({});
   const timersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   useEffect(() => {
@@ -108,9 +112,10 @@ export function useCloudSync(enabled: boolean, slices: SyncSlice[]): { status: S
 
         if (first) {
           readyRef.current = true;
-          // Seed keys that are not in the cloud yet from this device.
+          for (const sl of slicesRef.current) prevValuesRef.current[sl.key] = sl.value;
+          // Seed only slices that opt in (settings that differ from defaults).
           for (const slice of slicesRef.current) {
-            if (!docs.has(slice.key)) schedulePush(slice.key, 0);
+            if (!docs.has(slice.key) && slice.seedIfMissing) schedulePush(slice.key, 0);
           }
         }
         setStatus('synced');
@@ -169,12 +174,17 @@ export function useCloudSync(enabled: boolean, slices: SyncSlice[]): { status: S
   useEffect(() => {
     if (!enabled || !user || !readyRef.current) return;
     for (const slice of slicesRef.current) {
-      if (lastSyncedRef.current[slice.key] === undefined || JSON.stringify(slice.value) !== lastSyncedRef.current[slice.key]) {
-        schedulePush(slice.key);
-      }
+      // Only slices the user actually changed on this device are pushed (never untouched defaults/mock data).
+      if (prevValuesRef.current[slice.key] === slice.value) continue;
+      prevValuesRef.current[slice.key] = slice.value;
+      if (JSON.stringify(slice.value) !== lastSyncedRef.current[slice.key]) schedulePush(slice.key);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, user?.uid, signature, ...slices.map((s) => s.value)]);
 
-  return { status, error, user };
+  const uploadAll = () => {
+    for (const slice of slicesRef.current) { lastSyncedRef.current[slice.key] = ''; void push(slice.key); }
+  };
+
+  return { status, error, user, uploadAll };
 }

@@ -35,7 +35,7 @@ interface SettingsViewProps {
   onOpenStudentMode?: () => void;
   students?: Student[];
   assignments?: Assignment[];
-  cloudSync?: { status: SyncStatus; error: string; user: { email?: string | null } | null };
+  cloudSync?: { uploadAll: () => void; status: SyncStatus; error: string; user: { email?: string | null } | null };
 }
 
 export default function SettingsView({
@@ -159,7 +159,16 @@ export default function SettingsView({
             <span className="font-semibold">{language === 'th' ? 'ซิงก์ข้อมูลข้ามเครื่อง (เว็บ ↔ มือถือ): ' : 'Cross-device sync: '}</span>
             {cloudSync.status === 'synced' && (language === 'th' ? `เชื่อมต่อแล้ว (${cloudSync.user?.email || ''})` : `Connected (${cloudSync.user?.email || ''})`)}
             {cloudSync.status === 'connecting' && (language === 'th' ? 'กำลังเชื่อมต่อ…' : 'Connecting…')}
-            {cloudSync.status === 'signed-out' && (language === 'th' ? 'ยังไม่ได้ลงชื่อเข้าใช้ — ลงชื่อด้วย Google บนทุกเครื่องเพื่อให้ข้อมูลตรงกัน' : 'Not signed in — sign in with Google on every device')}
+            {cloudSync.status === 'synced' && (
+            <button
+              type="button"
+              onClick={() => { if (window.confirm(language === 'th' ? 'อัปโหลดข้อมูลของเครื่องนี้ทับข้อมูลบน cloud ?' : 'Overwrite cloud data with this device?')) cloudSync.uploadAll(); }}
+              className="px-4 py-2 rounded-[12px] border border-[#E6E0F8] text-[#3B2F63] text-sm font-medium"
+            >
+              {language === 'th' ? 'อัปโหลดข้อมูลเครื่องนี้ขึ้น cloud' : 'Upload this device to cloud'}
+            </button>
+          )}
+          {cloudSync.status === 'signed-out' && (language === 'th' ? 'ยังไม่ได้ลงชื่อเข้าใช้ — ลงชื่อด้วย Google บนทุกเครื่องเพื่อให้ข้อมูลตรงกัน' : 'Not signed in — sign in with Google on every device')}
             {cloudSync.status === 'error' && (language === 'th' ? `เกิดข้อผิดพลาด: ${cloudSync.error}` : `Error: ${cloudSync.error}`)}
           </div>
           {cloudSync.status === 'signed-out' && (

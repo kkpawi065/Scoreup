@@ -2252,7 +2252,7 @@ export default function App() {
     { key: 'assignments', value: assignments, apply: (v: Assignment[]) => { if (Array.isArray(v)) setAssignments(v); } },
     { key: 'contactLogs', value: contactLogs, apply: (v: ParentContactLog[]) => { if (Array.isArray(v)) setContactLogs(v); } },
     { key: 'auditLogs', value: auditLogs, apply: (v: AuditLog[]) => { if (Array.isArray(v)) setAuditLogs(v); } },
-    { key: 'appSettings', value: appSettings, apply: (v: AppSettings) => { if (v && typeof v === 'object') { setAppSettings(v); saveAppSettings(v); } } },
+    { key: 'appSettings', value: appSettings, seedIfMissing: JSON.stringify(appSettings) !== JSON.stringify(DEFAULT_APP_SETTINGS), apply: (v: AppSettings) => { if (v && typeof v === 'object') { setAppSettings(v); saveAppSettings(v); } } },
   ]);
 
   useEffect(() => {
