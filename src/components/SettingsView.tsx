@@ -25,6 +25,8 @@ import QrShareStatusBanner from './QrShareStatusBanner';
 import { Language } from '../lib/translations';
 import { Assignment, Student } from '../types';
 import QrScanPreviewCard from './QrScanPreviewCard';
+import { googleSignIn } from '../lib/googleAuth';
+import type { SyncStatus } from '../lib/cloudSync';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -33,6 +35,7 @@ interface SettingsViewProps {
   onOpenStudentMode?: () => void;
   students?: Student[];
   assignments?: Assignment[];
+  cloudSync?: { uploadAll: () => void; status: SyncStatus; error: string; user: { email?: string | null } | null };
 }
 
 export default function SettingsView({
@@ -41,9 +44,12 @@ export default function SettingsView({
   language = 'th',
   onOpenStudentMode,
   students = [],
-  assignments = []
+  assignments = [],
+  cloudSync
 }: SettingsViewProps) {
   const [draft, setDraft] = useState<AppSettings>(settings);
+  // Pick up changes that arrive from another device via cloud sync
+  React.useEffect(() => { setDraft(settings); }, [settings]);
   const [savedNotice, setSavedNotice] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -146,6 +152,36 @@ export default function SettingsView({
           </button>
         </div>
       </div>
+
+      {cloudSync && (
+        <div className="bg-white rounded-[20px] px-4 py-3 border border-[#E6E0F8] flex flex-wrap items-center justify-between gap-3">
+          <div className="text-sm text-[#3B2F63]">
+            <span className="font-semibold">{language === 'th' ? 'ซิงก์ข้อมูลข้ามเครื่อง (เว็บ ↔ มือถือ): ' : 'Cross-device sync: '}</span>
+            {cloudSync.status === 'synced' && (language === 'th' ? `เชื่อมต่อแล้ว (${cloudSync.user?.email || ''})` : `Connected (${cloudSync.user?.email || ''})`)}
+            {cloudSync.status === 'connecting' && (language === 'th' ? 'กำลังเชื่อมต่อ…' : 'Connecting…')}
+            {cloudSync.status === 'synced' && (
+            <button
+              type="button"
+              onClick={() => { if (window.confirm(language === 'th' ? 'อัปโหลดข้อมูลของเครื่องนี้ทับข้อมูลบน cloud ?' : 'Overwrite cloud data with this device?')) cloudSync.uploadAll(); }}
+              className="px-4 py-2 rounded-[12px] border border-[#E6E0F8] text-[#3B2F63] text-sm font-medium"
+            >
+              {language === 'th' ? 'อัปโหลดข้อมูลเครื่องนี้ขึ้น cloud' : 'Upload this device to cloud'}
+            </button>
+          )}
+          {cloudSync.status === 'signed-out' && (language === 'th' ? 'ยังไม่ได้ลงชื่อเข้าใช้ — ลงชื่อด้วย Google บนทุกเครื่องเพื่อให้ข้อมูลตรงกัน' : 'Not signed in — sign in with Google on every device')}
+            {cloudSync.status === 'error' && (language === 'th' ? `เกิดข้อผิดพลาด: ${cloudSync.error}` : `Error: ${cloudSync.error}`)}
+          </div>
+          {cloudSync.status === 'signed-out' && (
+            <button
+              type="button"
+              onClick={() => { googleSignIn().catch(() => {}); }}
+              className="px-4 py-2 rounded-[12px] bg-[#6BA8E8] text-white text-sm font-medium"
+            >
+              {language === 'th' ? 'ลงชื่อเข้าใช้ด้วย Google' : 'Sign in with Google'}
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Bento Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">

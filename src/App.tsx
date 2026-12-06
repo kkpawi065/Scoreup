@@ -21,6 +21,7 @@ import {
   normalizeStudentSchoolEmail,
   isValidStudentSchoolEmailForId
 } from './types';
+import { useCloudSync } from './lib/cloudSync';
 import { INITIAL_STUDENTS, INITIAL_ASSIGNMENTS, INITIAL_CONTACT_LOGS } from './mockData';
 import {
   enrichAssignmentsWithRealisticDates,
@@ -2245,6 +2246,15 @@ export default function App() {
   const latestServerHandlersRef = React.useRef({ updateAttendance, submitStudentAssignment });
   latestServerHandlersRef.current = { updateAttendance, submitStudentAssignment };
 
+  // Cloud sync (Firestore): keeps web and mobile on the same data, live.
+  const cloudSync = useCloudSync(!isStudentMode, [
+    { key: 'students', value: students, apply: (v: Student[]) => { if (Array.isArray(v)) setStudents(v); } },
+    { key: 'assignments', value: assignments, apply: (v: Assignment[]) => { if (Array.isArray(v)) setAssignments(v); } },
+    { key: 'contactLogs', value: contactLogs, apply: (v: ParentContactLog[]) => { if (Array.isArray(v)) setContactLogs(v); } },
+    { key: 'auditLogs', value: auditLogs, apply: (v: AuditLog[]) => { if (Array.isArray(v)) setAuditLogs(v); } },
+    { key: 'appSettings', value: appSettings, seedIfMissing: JSON.stringify(appSettings) !== JSON.stringify(DEFAULT_APP_SETTINGS), apply: (v: AppSettings) => { if (v && typeof v === 'object') { setAppSettings(v); saveAppSettings(v); } } },
+  ]);
+
   useEffect(() => {
     if (isStudentMode) return;
     let active = true;
@@ -2996,6 +3006,7 @@ export default function App() {
 
         {activeTab === 'settings' && (
           <SettingsView
+            cloudSync={cloudSync}
             settings={appSettings}
             onSaveSettings={handleSaveAppSettings}
             language={language}
